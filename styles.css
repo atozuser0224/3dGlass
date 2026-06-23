@@ -17,6 +17,7 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh; /* 모바일 주소창/홈바 영역 보정 */
   display: grid;
   place-items: center;
 }
@@ -62,7 +63,7 @@ body {
 #controls {
   position: absolute;
   z-index: 4;
-  bottom: 28px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
