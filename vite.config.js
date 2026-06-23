@@ -1,10 +1,11 @@
 import { defineConfig } from "vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 
-// host:true → LAN(같은 와이파이)에서 폰 접속 가능
-// basicSsl → HTTPS (모바일 브라우저 카메라 권한에 필수)
-export default defineConfig({
+// dev: 로컬 HTTPS + LAN(폰) 접속.
+// build: GitHub Pages 프로젝트 경로(/3dGlass/) 기준 base.
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/3dGlass/" : "/",
   plugins: [basicSsl()],
   server: { host: true },
   preview: { host: true },
-});
+}));
