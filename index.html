@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Glass Fit — 가상 안경 피팅</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <!-- MediaPipe FaceMesh (전역 FaceMesh 노출) -->
+    <script
+      crossorigin="anonymous"
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"
+    ></script>
+  </head>
+  <body>
+    <div id="stage">
+      <video id="cam" playsinline></video>
+      <canvas id="overlay"></canvas>
+
+      <div id="status" class="overlay-msg">카메라 준비 중…</div>
+
+      <div id="controls" hidden>
+        <span class="label">안경</span>
+        <button data-style="round" class="active">라운드</button>
+        <button data-style="square">스퀘어</button>
+        <button data-style="aviator">에비에이터</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

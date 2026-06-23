@@ -1,0 +1,19 @@
+{
+  "name": "3d-glass-fit",
+  "version": "0.1.0",
+  "description": "Real-time 3D virtual glasses try-on in the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  }
+}
