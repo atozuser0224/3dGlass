@@ -3,6 +3,10 @@
 // 입력 랜드마크는 MediaPipe FaceMesh 정규화 좌표(x,y ∈ [0,1], 원점 좌상단).
 // 출력 position/eyeDist 는 orthographic world 좌표(top=1,bottom=-1,
 // left=-aspect,right=+aspect, y는 위가 +). 렌더러가 그대로 적용한다.
+//
+// 핵심: 화면은 영상을 object-fit:cover 로 잘라 보여주므로, 좌표 매핑도
+// 동일한 cover 크롭/오프셋을 반영해야 안경이 어긋나지 않는다(특히 고개 회전 시).
+// view = { vw, vh, cw, ch } — 영상 원본 크기 vw×vh, 표시 영역 cw×ch.
 
 // --- 랜드마크 인덱스 ---
 export const LM = {
@@ -26,11 +30,25 @@ function clamp(v, lim) {
   return Math.max(-lim, Math.min(lim, v));
 }
 
-/** 정규화 landmark → ortho world 좌표 */
-function toWorld(lm, aspect) {
+/**
+ * 정규화 landmark → ortho world 좌표 (object-fit:cover 보정 포함).
+ * @param {{x:number,y:number}} lm
+ * @param {{vw:number,vh:number,cw:number,ch:number}} v
+ */
+function toWorld(lm, v) {
+  const aspect = v.cw / v.ch;
+  const scale = Math.max(v.cw / v.vw, v.ch / v.vh); // cover 배율
+  const dispW = v.vw * scale;
+  const dispH = v.vh * scale;
+  // 표시 영역(cw×ch) 안에서의 화면 픽셀 위치
+  const screenX = (v.cw - dispW) / 2 + lm.x * dispW;
+  const screenY = (v.ch - dispH) / 2 + lm.y * dispH;
+  // 0..1 정규화 → ortho 좌표
+  const ndcX = screenX / v.cw;
+  const ndcY = screenY / v.ch;
   return {
-    x: (lm.x - 0.5) * 2 * aspect,
-    y: (0.5 - lm.y) * 2,
+    x: (ndcX - 0.5) * 2 * aspect,
+    y: (0.5 - ndcY) * 2,
   };
 }
 
@@ -40,14 +58,14 @@ function dist(a, b) {
 
 /**
  * @param {Array<{x:number,y:number,z:number}>} landmarks
- * @param {number} aspect  렌더 영역 가로/세로 비
+ * @param {{vw:number,vh:number,cw:number,ch:number}} view 영상/표시 크기
  * @returns {{position:{x:number,y:number}, eyeDist:number,
  *            roll:number, yaw:number, pitch:number}}
  */
-export function estimatePose(landmarks, aspect) {
-  const L = toWorld(landmarks[LM.eyeOuterL], aspect);
-  const R = toWorld(landmarks[LM.eyeOuterR], aspect);
-  const bridge = toWorld(landmarks[LM.noseBridge], aspect);
+export function estimatePose(landmarks, view) {
+  const L = toWorld(landmarks[LM.eyeOuterL], view);
+  const R = toWorld(landmarks[LM.eyeOuterR], view);
+  const bridge = toWorld(landmarks[LM.noseBridge], view);
   const eyeMid = { x: (L.x + R.x) / 2, y: (L.y + R.y) / 2 };
 
   // 수직 앵커: 눈 중점과 콧대점 사이 보간
@@ -71,7 +89,7 @@ export function estimatePose(landmarks, aspect) {
   const yaw = clamp(yawRatio * TUNE.yawGain, TUNE.yawMax);
 
   // pitch: 코끝의 눈선 대비 수직 위치 비율
-  const noseTip = toWorld(landmarks[LM.noseTip], aspect);
+  const noseTip = toWorld(landmarks[LM.noseTip], view);
   const vRatio = (eyeMid.y - noseTip.y) / (eyeDist || 1);
   const pitch = clamp((vRatio - TUNE.pitchBase) * TUNE.pitchGain, TUNE.pitchMax);
 

@@ -64,7 +64,13 @@ async function main() {
     await createTracker(videoEl, (landmarks) => {
       if (landmarks) {
         lastFaceTs = performance.now();
-        const pose = estimatePose(landmarks, renderer.getAspect());
+        const view = {
+          vw: videoEl.videoWidth,
+          vh: videoEl.videoHeight,
+          cw: canvasEl.clientWidth,
+          ch: canvasEl.clientHeight,
+        };
+        const pose = estimatePose(landmarks, view);
         renderer.update(pose);
         setStatus(null);
         controlsEl.hidden = false;
