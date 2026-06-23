@@ -14,11 +14,17 @@ export const LM = {
 
 // --- 튜닝 상수 (안경 정렬 보정) ---
 export const TUNE = {
-  yawGain: 1.6, // 좌우 회전 민감도
+  yawGain: 0.85, // 좌우 회전 민감도 (낮을수록 덜 꺾임)
   pitchBase: 0.62, // 정면일 때 코끝/눈선 수직 비율 기준
-  pitchGain: 2.0, // 상하 회전 민감도
+  pitchGain: 1.0, // 상하 회전 민감도
+  yawMax: 0.6, // yaw 최대 라디안(과회전 방지)
+  pitchMax: 0.5, // pitch 최대 라디안
   bridgeBias: 0.5, // 0=눈중점, 1=콧대점 쪽으로 수직 앵커 이동
 };
+
+function clamp(v, lim) {
+  return Math.max(-lim, Math.min(lim, v));
+}
 
 /** 정규화 landmark → ortho world 좌표 */
 function toWorld(lm, aspect) {
@@ -62,12 +68,12 @@ export function estimatePose(landmarks, aspect) {
   const leftSpan = nx - lx;
   const rightSpan = rx - nx;
   const yawRatio = (leftSpan - rightSpan) / (leftSpan + rightSpan || 1);
-  const yaw = yawRatio * TUNE.yawGain;
+  const yaw = clamp(yawRatio * TUNE.yawGain, TUNE.yawMax);
 
   // pitch: 코끝의 눈선 대비 수직 위치 비율
   const noseTip = toWorld(landmarks[LM.noseTip], aspect);
   const vRatio = (eyeMid.y - noseTip.y) / (eyeDist || 1);
-  const pitch = (vRatio - TUNE.pitchBase) * TUNE.pitchGain;
+  const pitch = clamp((vRatio - TUNE.pitchBase) * TUNE.pitchGain, TUNE.pitchMax);
 
   return { position, eyeDist, roll, yaw, pitch };
 }

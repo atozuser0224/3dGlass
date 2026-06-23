@@ -20,15 +20,27 @@ function setStatus(msg) {
   }
 }
 
+// base 경로(/3dGlass/) 고려한 에셋 URL
+const asset = (p) => import.meta.env.BASE_URL + p;
+
 async function main() {
   const renderer = createRenderer(canvasEl);
-  renderer.setGlasses(createGlasses("round"));
+  // 기본: 실물 .glb 선글라스
+  renderer.loadGlasses(asset("models/sunglasses.glb")).catch(() => {
+    renderer.setGlasses(createGlasses("round")); // 로드 실패 시 폴백
+  });
 
-  // 안경 전환 버튼
+  // 안경 전환 버튼 (data-glb=실물 모델 / data-style=절차적 모델)
   controlsEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-style]");
+    const btn = e.target.closest("button");
     if (!btn) return;
-    renderer.setGlasses(createGlasses(btn.dataset.style));
+    if (btn.dataset.glb) {
+      renderer.loadGlasses(asset(btn.dataset.glb));
+    } else if (btn.dataset.style) {
+      renderer.setGlasses(createGlasses(btn.dataset.style));
+    } else {
+      return;
+    }
     controlsEl
       .querySelectorAll("button")
       .forEach((b) => b.classList.toggle("active", b === btn));

@@ -60,6 +60,21 @@ npm test
 
 `renderer.loadGlasses(url)` 호출로 절차적 모델 대신 `.glb` 로드 가능.
 
+## 안경 모델 / 크레딧
+
+- **실물 선글라스(기본)**: `SunglassesKhronos` — Eric Chadwick / Khronos Group,
+  [glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets),
+  라이선스 **CC BY 4.0**. (`public/models/sunglasses.glb`)
+- **라운드/스퀘어/에비에이터**: Three.js 절차적 모델.
+- 다른 `.glb`를 `public/models/`에 넣고 버튼에 `data-glb="models/이름.glb"` 추가하면 바로 사용.
+
+## 회전(꺾임) 튜닝
+
+과회전/떨림은 `src/pose.js`의 `TUNE`(yawGain/pitchGain/yawMax/pitchMax),
+`src/renderer.js`의 `SMOOTH`(프레임 보간) 조정.
+
 ## 기술 스택
 
-Vite · Vanilla JS · Three.js · MediaPipe FaceMesh
+Vite · Vanilla JS · Three.js (GLTFLoader) · MediaPipe FaceMesh
+
+> dev: 기본 HTTPS(폰/LAN). 로컬 자동테스트는 `NO_SSL=1 npm run dev` 로 http.
