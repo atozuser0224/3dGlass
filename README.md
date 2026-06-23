@@ -9,8 +9,22 @@ npm install
 npm run dev
 ```
 
-브라우저에서 `http://localhost:5173` 접속 → 카메라 권한 허용.
-(웹캠은 `localhost` 또는 `https`에서만 동작)
+브라우저에서 `https://localhost:5173` 접속 → 카메라 권한 허용.
+
+## 폰에서 실행 (같은 와이파이)
+
+1. PC와 폰을 **같은 와이파이**에 연결.
+2. `npm run dev` 실행 → 터미널의 `Network` 줄에 뜬 주소 확인
+   (예: `https://192.168.x.x:5173`).
+3. 폰 브라우저에 그 주소 입력.
+4. self-signed 인증서 경고 → **고급 → 계속/방문** 탭.
+5. 카메라 권한 허용 → 전면 카메라로 try-on.
+
+> 모바일 카메라는 HTTPS에서만 동작하므로 self-signed 인증서를 씁니다.
+> 경고는 한 번만 수락하면 됩니다. 외부망/공유 링크가 필요하면
+> `cloudflared tunnel --url https://localhost:5173` 같은 터널을 쓰세요.
+
+PC 웹캠은 `localhost` 또는 `https`에서만 동작.
 
 ## 사용
 
