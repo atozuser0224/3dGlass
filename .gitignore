@@ -4,5 +4,6 @@ dev.log
 .playwright-mcp/
 load-check.png
 glb-rot0.png
+jeeliz-check.png
 *.screenshot.png
 *.local

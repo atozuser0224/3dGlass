@@ -13,56 +13,24 @@ body {
   overflow: hidden;
 }
 
-#stage {
-  position: relative;
+/* Jeeliz 위젯 컨테이너 + 캔버스: 전체 화면 */
+#JeelizVTOWidget {
+  position: fixed;
+  inset: 0;
   width: 100vw;
   height: 100vh;
-  height: 100dvh; /* 모바일 주소창/홈바 영역 보정 */
-  display: grid;
-  place-items: center;
+  height: 100dvh;
 }
 
-/* 웹캠 영상 + 3D 오버레이는 같은 박스를 덮음 (셀피 미러) */
-#cam,
-#overlay {
-  position: absolute;
+#JeelizVTOWidgetCanvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
-
-#cam {
-  z-index: 1;
-}
-
-#overlay {
-  z-index: 2;
-  pointer-events: none;
-}
-
-.overlay-msg {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 14px 22px;
-  background: rgba(0, 0, 0, 0.6);
-  border-radius: 12px;
-  font-size: 16px;
-  text-align: center;
-  max-width: 80%;
-  backdrop-filter: blur(4px);
-}
-
-.overlay-msg[hidden] {
-  display: none;
+  display: block;
 }
 
 #controls {
-  position: absolute;
-  z-index: 4;
+  position: fixed;
+  z-index: 10;
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
@@ -74,16 +42,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
   backdrop-filter: blur(8px);
-}
-
-#controls[hidden] {
-  display: none;
+  max-width: 94vw;
+  overflow-x: auto;
 }
 
 #controls .label {
   font-size: 13px;
   opacity: 0.6;
   margin-right: 4px;
+  white-space: nowrap;
 }
 
 #controls button {
@@ -94,6 +61,7 @@ body {
   color: #e7eaf0;
   font-size: 14px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.15s;
 }
 
